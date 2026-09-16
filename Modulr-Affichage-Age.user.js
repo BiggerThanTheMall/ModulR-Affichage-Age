@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Modulr – Affichage automatique de l’âge
 // @namespace    https://github.com/BiggerThanTheMall/tampermonkey-ltoa
-// @version      1.1.0
+// @version      1.1.1
 // @description  Affiche automatiquement l’âge à côté de la date de naissance sur les fiches clients Modulr
 // @author       LTOA
 // @match        https://courtage.modulr.fr/fr/scripts/clients/clients_card.php*
@@ -9,8 +9,8 @@
 // @run-at       document-idle
 // @grant        none
 
-// @updateURL    https://raw.githubusercontent.com/BiggerThanTheMall/tampermonkey-ltoa/main/Modulr-Affichage-Age.user.js
-// @downloadURL  https://raw.githubusercontent.com/BiggerThanTheMall/tampermonkey-ltoa/main/Modulr-Affichage-Age.user.js
+// @updateURL    https://raw.githubusercontent.com/BiggerThanTheMall/ModulR-Affichage-Age/main/Modulr-Affichage-Age.user.js
+// @downloadURL  https://raw.githubusercontent.com/BiggerThanTheMall/ModulR-Affichage-Age/main/Modulr-Affichage-Age.user.js
 // ==/UserScript==
 
 (function() {
