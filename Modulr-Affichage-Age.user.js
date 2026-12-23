@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Modulr – Affichage automatique de l’âge
 // @namespace    https://github.com/BiggerThanTheMall/tampermonkey-ltoa
-// @version      1.1.2
+// @version      1.1.3
 // @description  Affiche automatiquement l’âge à côté de la date de naissance sur les fiches clients Modulr
 // @author       LTOA
 // @match        https://courtage.modulr.fr/fr/scripts/clients/clients_card.php*
@@ -16,17 +16,24 @@
 (function() {
     'use strict';
 
+    function readDate(node) {
+        const copy=node.cloneNode(true);
+        copy.querySelectorAll('textarea,input,button,.ui_copy_button,.modulr-age-badge,.hidden,[hidden]').forEach(n=>n.remove());
+        return copy.textContent.trim();
+    }
     // Fonction pour calculer l'âge avec la date/heure actuelle
     function calculateAge(birthDateStr) {
         // Parse la date au format jj/mm/aaaa
+        if(!/^\d{2}\/\d{2}\/\d{4}$/.test(birthDateStr||''))return null;
         const parts = birthDateStr.split('/');
-        if (parts.length !== 3) return null;
 
         const day = parseInt(parts[0], 10);
         const month = parseInt(parts[1], 10) - 1; // Les mois commencent à 0 en JS
         const year = parseInt(parts[2], 10);
 
         const birthDate = new Date(year, month, day);
+        if (birthDate.getFullYear()!==year || birthDate.getMonth()!==month ||
+            birthDate.getDate()!==day || birthDate>new Date()) return null;
         const now = new Date(); // Date et heure actuelles au moment du calcul
 
         let age = now.getFullYear() - birthDate.getFullYear();
@@ -42,6 +49,7 @@
 
     // Fonction pour vérifier si c'est l'anniversaire aujourd'hui
     function isBirthdayToday(birthDateStr) {
+        if(!/^\d{2}\/\d{2}\/\d{4}$/.test(birthDateStr||''))return false;
         const parts = birthDateStr.split('/');
         if (parts.length !== 3) return false;
 
@@ -54,7 +62,7 @@
 
     // Fonction pour afficher l'âge
     function displayAge(birthDateElement) {
-        const birthDateText = birthDateElement.textContent.trim();
+        const birthDateText = readDate(birthDateElement);
 
         // Vérifier que c'est bien une date au format jj/mm/aaaa
         if (!/^\d{2}\/\d{2}\/\d{4}$/.test(birthDateText)) {
@@ -67,6 +75,7 @@
         // Créer le badge d'âge
         const ageBadge = document.createElement('span');
         ageBadge.className = 'modulr-age-badge';
+        ageBadge.dataset.birthDate = birthDateText;
 
         // Vérifier si c'est l'anniversaire
         const isToday = isBirthdayToday(birthDateText);
@@ -98,11 +107,13 @@
     // Fonction principale
     function init() {
         // Trouver tous les labels "Date de naissance"
-        const labels = document.querySelectorAll('.car_template_field p.normal_fade');
+        const labels = document.querySelectorAll('.car_template_field p.normal_fade,.card_template_field p.normal_fade');
 
         labels.forEach(label => {
             if (label.textContent.trim() === 'Date de naissance') {
                 const valueField = label.nextElementSibling;
+                const badge=valueField?.querySelector('.modulr-age-badge');
+                if(badge?.dataset.birthDate && badge.dataset.birthDate!==readDate(valueField))badge.remove();
                 if (valueField && valueField.tagName === 'P' && !valueField.querySelector('.modulr-age-badge')) {
                     displayAge(valueField);
                 }
@@ -118,16 +129,14 @@
     }
 
     // Observer les changements dynamiques (AJAX)
-    const observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            if (mutation.addedNodes.length) {
-                init();
-            }
-        });
+    let queued=false;
+    const observer=new MutationObserver(()=>{
+        if(queued)return;
+        queued=true;
+        setTimeout(()=>{queued=false;init();},75);
     });
-
     observer.observe(document.body, {
-        childList: true,
+        childList: true, characterData:true,
         subtree: true
     });
 
