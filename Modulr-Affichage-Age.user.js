@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Modulr – Affichage automatique de l’âge
 // @namespace    https://github.com/BiggerThanTheMall/tampermonkey-ltoa
-// @version      1.1.1
+// @version      1.1.2
 // @description  Affiche automatiquement l’âge à côté de la date de naissance sur les fiches clients Modulr
 // @author       LTOA
 // @match        https://courtage.modulr.fr/fr/scripts/clients/clients_card.php*
@@ -74,11 +74,11 @@
         ageBadge.style.cssText = `
             display: inline-block;
             margin-left: 12px;
-            padding: 3px 10px;
-            background-color: ${isToday ? '#d6c491' : 'var(--color-main, #688396)'};
-            color: ${isToday ? '#333' : 'white'};
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 3px 8px; white-space: nowrap;
+            background-color: ${isToday ? '#d6c491' : 'var(--mdr-color-primary-soft, #e4ecf1)'};
+            color: ${isToday ? '#493507' : 'var(--mdr-color-text, #131f2e)'};
+            border-radius: var(--mdr-radius-pill,999px);
+            font-weight: 600;
             font-size: 12px;
             vertical-align: middle;
         `;
